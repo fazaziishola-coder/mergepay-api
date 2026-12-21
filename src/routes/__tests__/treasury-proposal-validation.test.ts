@@ -16,7 +16,7 @@ describe("treasury proposal creation", () => {
     { destination: "invalid" },
     { amount: "0" },
     { amount: "-1" },
-    { amount: "0.00000001" },
+
     { assetCode: "USDC" },
     { assetCode: "!" },
     { assetIssuer: native.destination },

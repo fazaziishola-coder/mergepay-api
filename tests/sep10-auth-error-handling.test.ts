@@ -372,7 +372,7 @@ describe("POST /auth/verify — wrong network, domain, or issuer", () => {
     const client = Keypair.random();
     const signed = sign(challenge(client, { homeDomain: "evil.example.com" }), [client]);
     const res = await expectChallengeRejected(signed, "HOME_DOMAIN_MISMATCH");
-    expect(res.json().error.details).toEqual({ homeDomain: config.SEP10_HOME_DOMAIN });
+    expect(res.json().error.details).toEqual({ homeDomain: config.SEP10_HOME_DOMAIN, receivedHomeDomain: "evil.example.com" });
   });
 
   it("does not reveal a home-domain mismatch on an envelope this server did not sign", async () => {
