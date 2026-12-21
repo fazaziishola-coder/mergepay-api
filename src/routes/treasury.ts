@@ -120,7 +120,6 @@ export default async function treasuryRoutes(app: FastifyInstance) {
       });
       await auditTx(tx, {
         correlationId: req.id,
-        userId: auth.id,
         groupId: id,
         actorPublicKey: auth.stellarPublicKey,
         action: existing?.treasuryEnabled ? AuditAction.TREASURY_SIGNER_UPDATE : AuditAction.TREASURY_ENABLE,
@@ -210,7 +209,6 @@ export default async function treasuryRoutes(app: FastifyInstance) {
     
     await audit({
         correlationId: req.id,
-      userId: auth.id,
       groupId: id,
       actorPublicKey: auth.stellarPublicKey,
       action: AuditAction.TREASURY_SIGNER_VALIDATION,
@@ -315,13 +313,15 @@ export default async function treasuryRoutes(app: FastifyInstance) {
         // change (issue #367): a best-effort write here would survive a
         // rollback and orphan an entry for a deposit that never happened.
         await auditTx(tx, {
-        correlationId: req.id,
-          userId: auth.id,
+          correlationId: req.id,
           groupId: id,
           actorPublicKey: auth.stellarPublicKey,
           action: AuditAction.TREASURY_DEPOSIT_CREATE,
-          entityType: "treasury_transaction",
-          entityId: ttx.id,
+          target: {
+            type: "treasury_transaction",
+            id: ttx.id,
+          },
+          outcome: "success",
           metadata: {
             amount: body.amount,
             assetCode: body.assetCode,
@@ -434,13 +434,15 @@ export default async function treasuryRoutes(app: FastifyInstance) {
         // change (issue #367): a best-effort write here would survive a
         // rollback and orphan an entry for a withdrawal that never happened.
         await auditTx(tx, {
-        correlationId: req.id,
-          userId: auth.id,
+          correlationId: req.id,
           groupId: id,
           actorPublicKey: auth.stellarPublicKey,
           action: AuditAction.TREASURY_WITHDRAW_CREATE,
-          entityType: "treasury_transaction",
-          entityId: ttx.id,
+          target: {
+            type: "treasury_transaction",
+            id: ttx.id,
+          },
+          outcome: "success",
           metadata: {
             amount: body.amount,
             assetCode: body.assetCode,
@@ -575,8 +577,7 @@ export default async function treasuryRoutes(app: FastifyInstance) {
             data: { status: "failed" },
           });
           await auditTx(tx, {
-        correlationId: req.id,
-            userId: auth.id,
+            correlationId: req.id,
             groupId: fresh.groupId,
             actorPublicKey: auth.stellarPublicKey,
             action: AuditAction.TREASURY_CONFIRM_FAILED,
@@ -598,8 +599,7 @@ export default async function treasuryRoutes(app: FastifyInstance) {
           include: { user: true },
         });
         await auditTx(tx, {
-        correlationId: req.id,
-          userId: auth.id,
+          correlationId: req.id,
           groupId: fresh.groupId,
           actorPublicKey: auth.stellarPublicKey,
           action: AuditAction.TREASURY_CONFIRM,
